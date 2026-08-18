@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Freelance — Edición de Video V2</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b1a33">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Calc. Cobro">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg: #0b0d11;
+        --card: #141820;
+        --card-hover: #181d26;
+        --input: #0e1117;
+        --border: #292f3a;
+        --text: #f2f4f7;
+        --muted: #9299a5;
+        --accent: #7c5cff;
+        --accent-hover: #9178ff;
+        --green: #35d07f;
+        --red: #ff6574;
+        --yellow: #f6c85f;
+        --blue: #55aaff;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+            radial-gradient(
+                circle at 80% 0%,
+                rgba(124, 92, 255, .14),
+                transparent 35%
+            ),
+            var(--bg);
+        color: var(--text);
+        font-family:
+            Inter,
+            system-ui,
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            sans-serif;
+    }
+
+    .container {
+        width: min(1150px, 94%);
+        margin: 40px auto 80px;
+    }
+
+    header {
+        margin-bottom: 30px;
+    }
+
+    .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: rgba(124, 92, 255, .13);
+        color: #b9aaff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        margin-bottom: 10px;
+    }
+
+    header h1 {
+        margin: 0 0 8px;
+        font-size: 36px;
+        letter-spacing: -1.2px;
+    }
+
+    header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+        max-width: 700px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .card {
+        background: rgba(20, 24, 32, .94);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+    }
+
+    .full {
+        grid-column: 1 / -1;
+    }
+
+    .card h2 {
+        margin: 0 0 17px;
+        font-size: 18px;
+        letter-spacing: -.2px;
+    }
+
+    .description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+        margin: -8px 0 18px;
+    }
+
+    .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        color: #c9ced7;
+        font-size: 13px;
+    }
+
+    input,
+    select {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px 13px;
+        background: var(--input);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+    }
+
+    input:focus,
+    select:focus {
+        border-color: var(--accent);
+    }
+
+    .input-symbol {
+        position: relative;
+    }
+
+    .input-symbol span {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    .input-symbol input {
+        padding-left: 28px;
+    }
+
+    .currency-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .currency-option {
+        position: relative;
+    }
+
+    .currency-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .currency-option label {
+        display: block;
+        padding: 13px;
+        text-align: center;
+        background: var(--input);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        cursor: pointer;
+        transition: .15s;
+    }
+
+    .currency-option input:checked + label {
+        border-color: var(--accent);
+        background: rgba(124, 92, 255, .13);
+        color: #c5baff;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    .checks {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px;
+        background: var(--input);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        cursor: pointer;
+    }
+
+    .check:hover {
+        border-color: #404754;
+        background: var(--card-hover);
+    }
+
+    .check input {
+        width: auto;
+        accent-color: var(--accent);
+    }
+
+    .check span {
+        font-size: 13px;
+    }
+
+    .small-note {
+        margin-top: 11px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* RESULTADO */
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 16px;
+    }
+
+    .result-header h2 {
+        margin: 0;
+    }
+
+    .currency-badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: rgba(85, 170, 255, .1);
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .hero-result {
+        border: 1px solid rgba(124, 92, 255, .55);
+        border-radius: 15px;
+        padding: 25px;
+        background:
+            linear-gradient(
+                135deg,
+                rgba(124, 92, 255, .15),
+                rgba(14, 17, 23, .92)
+            );
+        margin-bottom: 15px;
+    }
+
+    .hero-label {
+        color: #b7b0d7;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        margin-bottom: 8px;
+    }
+
+    .hero-price {
+        font-size: 42px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+    }
+
+    .hero-clp {
+        color: var(--muted);
+        margin-top: 9px;
+        font-size: 13px;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .result-box {
+        background: var(--input);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+    }
+
+    .result-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .result-value {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -.4px;
+    }
+
+    .result-sub {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .green {
+        color: var(--green);
+    }
+
+    .red {
+        color: var(--red);
+    }
+
+    .yellow {
+        color: var(--yellow);
+    }
+
+    .breakdown {
+        margin-top: 18px;
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+    }
+
+    .breakdown h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 7px 0;
+        font-size: 13px;
+    }
+
+    .row span:first-child {
+        color: var(--muted);
+    }
+
+    .row.total {
+        border-top: 1px solid var(--border);
+        margin-top: 6px;
+        padding-top: 13px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .calculation {
+        margin-top: 15px;
+        padding: 14px;
+        background: #0b0e13;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: #aeb5c0;
+        font-size: 12px;
+        line-height: 1.65;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        border: 0;
+        border-radius: 9px;
+        padding: 12px 18px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--accent);
+        color: white;
+        transition: .15s;
+    }
+
+    button:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+    }
+
+    button.secondary {
+        background: #252b36;
+    }
+
+    button.secondary:hover {
+        background: #303744;
+    }
+
+    @media (max-width: 850px) {
+
+        .grid {
+            grid-template-columns: 1fr;
+        }
+
+        .full {
+            grid-column: auto;
+        }
+
+        .result-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+
+        .container {
+            width: 92%;
+            margin-top: 25px;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        .fields,
+        .checks,
+        .result-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-price {
+            font-size: 34px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="tag">CALCULADORA FREELANCE · VIDEO EDITING</div>
+
+    <h1>¿Cuánto debería cobrar?</h1>
+
+    <p>
+        Calcula el precio de un proyecto considerando tu tiempo,
+        dificultad, animación, extras, revisiones, urgencia,
+        PayPal y retención de honorarios.
+    </p>
+</header>
+
+
+<div class="grid">
+
+<!-- =========================
+     CONFIGURACIÓN
+========================= -->
+
+<section class="card">
+
+    <h2>⚙️ Configuración</h2>
+
+    <div class="fields">
+
+        <div class="field full-width">
+
+            <label>Moneda en la que cobrarás</label>
+
+            <div class="currency-switch">
+
+                <div class="currency-option">
+                    <input
+                        type="radio"
+                        name="currency"
+                        id="currencyCLP"
+                        value="CLP"
+                        checked
+                    >
+
+                    <label for="currencyCLP">
+                        🇨🇱 CLP
+                    </label>
+                </div>
+
+                <div class="currency-option">
+                    <input
+                        type="radio"
+                        name="currency"
+                        id="currencyUSD"
+                        value="USD"
+                    >
+
+                    <label for="currencyUSD">
+                        🇺🇸 USD
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="field full-width">
+
+            <label>
+                Valor del dólar
+            </label>
+
+            <div class="input-symbol">
+
+                <span>$</span>
+
+                <input
+                    id="usdRate"
+                    type="number"
+                    value="913.15"
+                    min="1"
+                    step="0.01"
+                >
+
+            </div>
+
+            <div class="small-note">
+                Ejemplo: si 1 USD = $913,15 CLP,
+                escribe 913.15.
+            </div>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Tu tarifa por hora (CLP)
+            </label>
+
+            <div class="input-symbol">
+
+                <span>$</span>
+
+                <input
+                    id="hourlyRate"
+                    type="number"
+                    value="12000"
+                    min="0"
+                    step="500"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Horas estimadas
+            </label>
+
+            <input
+                id="hours"
+                type="number"
+                value="5"
+                min="0"
+                step="0.5"
+            >
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PAYPAL / BOLETA
+========================= -->
+
+<section class="card">
+
+    <h2>💳 PayPal y boleta</h2>
+
+    <div class="fields">
+
+        <div class="field">
+
+            <label>
+                ¿Usar PayPal?
+            </label>
+
+            <select id="usePaypal">
+
+                <option value="yes">
+                    Sí
+                </option>
+
+                <option value="no">
+                    No
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Comisión PayPal (%)
+            </label>
+
+            <input
+                id="paypalRate"
+                type="number"
+                value="5.40"
+                min="0"
+                step="0.01"
+            >
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Comisión fija PayPal (USD)
+            </label>
+
+            <input
+                id="paypalFixed"
+                type="number"
+                value="0.30"
+                min="0"
+                step="0.01"
+            >
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Retención honorarios (%)
+            </label>
+
+            <input
+                id="taxRate"
+                type="number"
+                value="15.25"
+                min="0"
+                step="0.01"
+            >
+
+        </div>
+
+    </div>
+
+    <div class="small-note">
+        Todos estos valores son editables para que puedas
+        actualizarlos cuando cambien las tarifas.
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PROYECTO
+========================= -->
+
+<section class="card full">
+
+    <h2>🎬 Características del proyecto</h2>
+
+    <p class="description">
+        El cálculo parte de las horas reales que estimas que necesitarás.
+        La dificultad modifica tu tarifa base y la animación se calcula
+        independientemente.
+    </p>
+
+    <div class="fields">
+
+        <div class="field">
+
+            <label>
+                Dificultad general
+            </label>
+
+            <select id="difficulty">
+
+                <option value="1">
+                    🟢 Básica — ×1.00
+                </option>
+
+                <option value="1.25" selected>
+                    🟡 Media — ×1.25
+                </option>
+
+                <option value="1.60">
+                    🔴 Alta — ×1.60
+                </option>
+
+                <option value="2">
+                    🔥 Muy alta — ×2.00
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Tipo de edición
+            </label>
+
+            <select id="editingType">
+
+                <option value="1">
+                    Edición simple — ×1.00
+                </option>
+
+                <option value="1.10">
+                    Edición dinámica — ×1.10
+                </option>
+
+                <option value="1.20">
+                    Edición comercial — ×1.20
+                </option>
+
+                <option value="1.35">
+                    Edición compleja — ×1.35
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     ANIMACIÓN
+========================= -->
+
+<section class="card">
+
+    <h2>🎨 Animación / Motion Graphics</h2>
+
+    <p class="description">
+        No se cobra por la duración total del video, sino por la cantidad
+        de animación que realmente tienes que producir.
+    </p>
+
+    <div class="fields">
+
+        <div class="field">
+
+            <label>
+                Segundos de animación
+            </label>
+
+            <input
+                id="animationSeconds"
+                type="number"
+                value="0"
+                min="0"
+                step="1"
+            >
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Complejidad
+            </label>
+
+            <select id="animationType">
+
+                <option value="0">
+                    Sin animación
+                </option>
+
+                <option value="800">
+                    Simple — $800 / segundo
+                </option>
+
+                <option value="1800">
+                    Media — $1.800 / segundo
+                </option>
+
+                <option value="3500">
+                    Compleja — $3.500 / segundo
+                </option>
+
+                <option value="6000">
+                    Muy compleja — $6.000 / segundo
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     EXTRAS
+========================= -->
+
+<section class="card">
+
+    <h2>✨ Servicios adicionales</h2>
+
+    <div class="checks">
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="10000"
+            >
+
+            <span>
+                🎨 Corrección de color
+                (+$10.000)
+            </span>
+
+        </label>
+
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="15000"
+            >
+
+            <span>
+                🔊 Diseño de sonido
+                (+$15.000)
+            </span>
+
+        </label>
+
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="12000"
+            >
+
+            <span>
+                📝 Subtítulos
+                (+$12.000)
+            </span>
+
+        </label>
+
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="20000"
+            >
+
+            <span>
+                ✨ VFX
+                (+$20.000)
+            </span>
+
+        </label>
+
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="15000"
+            >
+
+            <span>
+                🎥 Tracking
+                (+$15.000)
+            </span>
+
+        </label>
+
+
+        <label class="check">
+
+            <input
+                type="checkbox"
+                class="extra"
+                data-price="10000"
+            >
+
+            <span>
+                🖼️ Búsqueda de stock
+                (+$10.000)
+            </span>
+
+        </label>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     REVISIONES
+========================= -->
+
+<section class="card">
+
+    <h2>🔄 Revisiones</h2>
+
+    <div class="fields">
+
+        <div class="field">
+
+            <label>
+                Rondas incluidas
+            </label>
+
+            <select id="revisions">
+
+                <option value="0">
+                    0
+                </option>
+
+                <option value="1" selected>
+                    1
+                </option>
+
+                <option value="2">
+                    2
+                </option>
+
+                <option value="3">
+                    3
+                </option>
+
+                <option value="4">
+                    4
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Precio por ronda extra (CLP)
+            </label>
+
+            <input
+                id="revisionPrice"
+                type="number"
+                value="10000"
+                min="0"
+                step="1000"
+            >
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     URGENCIA
+========================= -->
+
+<section class="card">
+
+    <h2>⚡ Urgencia</h2>
+
+    <div class="field">
+
+        <label>
+            Tiempo de entrega
+        </label>
+
+        <select id="urgency">
+
+            <option value="1">
+                Normal — ×1.00
+            </option>
+
+            <option value="1.15">
+                Rápida — ×1.15
+            </option>
+
+            <option value="1.30">
+                Urgente — ×1.30
+            </option>
+
+            <option value="1.50">
+                Muy urgente — ×1.50
+            </option>
+
+        </select>
+
+    </div>
+
+    <div class="small-note">
+        La urgencia representa el costo de priorizar este proyecto
+        sobre otros trabajos.
+    </div>
+
+</section>
+
+
+<!-- =========================
+     RESULTADO
+========================= -->
+
+<section class="card full">
+
+    <div class="result-header">
+
+        <h2>💰 Resultado</h2>
+
+        <div
+            id="currencyBadge"
+            class="currency-badge"
+        >
+            CLP
+        </div>
+
+    </div>
+
+
+    <!-- PRECIO PRINCIPAL -->
+
+    <div class="hero-result">
+
+        <div class="hero-label">
+            Debes cobrar al cliente
+        </div>
+
+        <div
+            id="chargePrice"
+            class="hero-price"
+        >
+            $0
+        </div>
+
+        <div
+            id="chargeCLP"
+            class="hero-clp"
+        >
+            $0 CLP
+        </div>
+
+    </div>
+
+
+    <!-- RESULTADOS -->
+
+    <div class="result-grid">
+
+        <div class="result-box">
+
+            <div class="result-label">
+                Valor del trabajo
+            </div>
+
+            <div
+                id="workValue"
+                class="result-value"
+            >
+                $0
+            </div>
+
+            <div class="result-sub">
+                Antes de PayPal y retención
+            </div>
+
+        </div>
+
+
+        <div class="result-box">
+
+            <div class="result-label">
+                Comisión PayPal
+            </div>
+
+            <div
+                id="paypalCost"
+                class="result-value red"
+            >
+                $0
+            </div>
+
+            <div
+                id="paypalSub"
+                class="result-sub"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="result-box">
+
+            <div class="result-label">
+                Retención de honorarios
+            </div>
+
+            <div
+                id="taxCost"
+                class="result-value red"
+            >
+                $0
+            </div>
+
+            <div
+                id="taxSub"
+                class="result-sub"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="result-box">
+
+            <div class="result-label">
+                💵 Dinero líquido
+            </div>
+
+            <div
+                id="netIncome"
+                class="result-value green"
+            >
+                $0
+            </div>
+
+            <div
+                id="netSub"
+                class="result-sub"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="result-box">
+
+            <div class="result-label">
+                ⏱️ Líquido por hora
+            </div>
+
+            <div
+                id="netHourly"
+                class="result-value green"
+            >
+                $0
+            </div>
+
+            <div class="result-sub">
+                Considerando todas las deducciones
+            </div>
+
+        </div>
+
+
+        <div class="result-box">
+
+            <div class="result-label">
+                💱 Tipo de cambio
+            </div>
+
+            <div
+                id="exchangeResult"
+                class="result-value"
+            >
+                $0
+            </div>
+
+            <div class="result-sub">
+                CLP por USD
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DESGLOSE -->
+
+    <div class="breakdown">
+
+        <h3>
+            Desglose del precio
+        </h3>
+
+
+        <div class="row">
+
+            <span>
+                Trabajo por horas
+            </span>
+
+            <strong id="baseWork">
+                $0
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span>
+                Animación
+            </span>
+
+            <strong id="animationCost">
+                $0
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span>
+                Servicios adicionales
+            </span>
+
+            <strong id="extrasCost">
+                $0
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span>
+                Revisiones adicionales
+            </span>
+
+            <strong id="revisionCost">
+                $0
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span>
+                Recargo por urgencia
+            </span>
+
+            <strong id="urgencyCost">
+                $0
+            </strong>
+
+        </div>
+
+
+        <div class="row total">
+
+            <span>
+                Valor final del trabajo
+            </span>
+
+            <strong id="summaryTotal">
+                $0
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXPLICACIÓN -->
+
+    <div
+        id="calculation"
+        class="calculation"
+    >
+        Ingresa los datos del proyecto.
+    </div>
+
+
+    <div class="buttons">
+
+        <button onclick="calculate()">
+            Calcular
+        </button>
+
+        <button
+            class="secondary"
+            onclick="resetCalculator()"
+        >
+            Restablecer
+        </button>
+
+    </div>
+
+</section>
+
+</div>
+</div>
+
+
+<script>
+
+/* =====================================================
+   FUNCIONES GENERALES
+===================================================== */
+
+function getNumber(id) {
+
+    const element =
+        document.getElementById(id);
+
+    const value =
+        parseFloat(element.value);
+
+    return isNaN(value)
+        ? 0
+        : value;
+}
+
+
+/* =====================================================
+   FORMATO DE MONEDA
+===================================================== */
+
+function formatCLP(value) {
+
+    return new Intl.NumberFormat(
+        "es-CL",
+        {
+            style: "currency",
+            currency: "CLP",
+            maximumFractionDigits: 0
+        }
+    ).format(value);
+
+}
+
+
+function formatUSD(value) {
+
+    return new Intl.NumberFormat(
+        "en-US",
+        {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    ).format(value);
+
+}
+
+
+/* =====================================================
+   MONEDA SELECCIONADA
+===================================================== */
+
+function getCurrency() {
+
+    return document.querySelector(
+        'input[name="currency"]:checked'
+    ).value;
+
+}
+
+
+/* =====================================================
+   CÁLCULO PRINCIPAL
+===================================================== */
+
+function calculate() {
+
+    const currency =
+        getCurrency();
+
+
+    /* -----------------------------------------------
+       CONFIGURACIÓN
+    ------------------------------------------------ */
+
+    const usdRate =
+        getNumber("usdRate");
+
+    const hourlyRate =
+        getNumber("hourlyRate");
+
+    const hours =
+        getNumber("hours");
+
+
+    /* -----------------------------------------------
+       DIFICULTAD
+    ------------------------------------------------ */
+
+    const difficulty =
+        getNumber("difficulty");
+
+    const editingType =
+        getNumber("editingType");
+
+
+    /* -----------------------------------------------
+       ANIMACIÓN
+    ------------------------------------------------ */
+
+    const animationSeconds =
+        getNumber("animationSeconds");
+
+    const animationRate =
+        getNumber("animationType");
+
+
+    const animationCost =
+        animationSeconds *
+        animationRate;
+
+
+    /* -----------------------------------------------
+       TRABAJO BASE
+    ------------------------------------------------ */
+
+    const baseWork =
+        hours *
+        hourlyRate *
+        difficulty *
+        editingType;
+
+
+    /* -----------------------------------------------
+       EXTRAS
+    ------------------------------------------------ */
+
+    let extras =
+        0;
+
+    document
+        .querySelectorAll(".extra:checked")
+        .forEach(item => {
+
+            extras +=
+                parseFloat(
+                    item.dataset.price
+                ) || 0;
+
+        });
+
+
+    /* -----------------------------------------------
+       REVISIONES
+    ------------------------------------------------ */
+
+    const revisionRounds =
+        getNumber("revisions");
+
+    const revisionPrice =
+        getNumber("revisionPrice");
+
+
+    /*
+        La primera ronda está incluida.
+    */
+
+    const extraRevisionRounds =
+        Math.max(
+            0,
+            revisionRounds - 1
+        );
+
+
+    const revisionCost =
+        extraRevisionRounds *
+        revisionPrice;
+
+
+    /* -----------------------------------------------
+       SUBTOTAL
+    ------------------------------------------------ */
+
+    const subtotal =
+        baseWork +
+        animationCost +
+        extras +
+        revisionCost;
+
+
+    /* -----------------------------------------------
+       URGENCIA
+    ------------------------------------------------ */
+
+    const urgency =
+        getNumber("urgency");
+
+
+    const urgencyCost =
+        subtotal *
+        (urgency - 1);
+
+
+    const workValueCLP =
+        subtotal +
+        urgencyCost;
+
+
+    /* -----------------------------------------------
+       IMPUESTOS / PAYPAL
+    ------------------------------------------------ */
+
+    const taxRate =
+        getNumber("taxRate") / 100;
+
+    const paypalRate =
+        getNumber("paypalRate") / 100;
+
+    const paypalFixedUSD =
+        getNumber("paypalFixed");
+
+
+    const usePaypal =
+        document.getElementById(
+            "usePaypal"
+        ).value === "yes";
+
+
+    const paypalFixedCLP =
+        paypalFixedUSD *
+        usdRate;
+
+
+    /*
+        Queremos que:
+
+        PRECIO COBRADO
+        - PAYPAL
+        - RETENCIÓN
+        =
+        VALOR DEL TRABAJO
+
+        Por eso calculamos el precio
+        desde atrás.
+    */
+
+
+    let grossCLP;
+
+
+    if (usePaypal) {
+
+        grossCLP =
+            (
+                workValueCLP /
+                (1 - taxRate)
+                +
+                paypalFixedCLP
+            )
+            /
+            (1 - paypalRate);
+
+    } else {
+
+        grossCLP =
+            workValueCLP /
+            (1 - taxRate);
+
+    }
+
+
+    /* -----------------------------------------------
+       PAYPAL
+    ------------------------------------------------ */
+
+    let paypalCLP = 0;
+
+
+    if (usePaypal) {
+
+        paypalCLP =
+            grossCLP *
+            paypalRate
+            +
+            paypalFixedCLP;
+
+    }
+
+
+    /* -----------------------------------------------
+       RETENCIÓN
+    ------------------------------------------------ */
+
+    const taxCLP =
+        grossCLP *
+        taxRate;
+
+
+    /* -----------------------------------------------
+       LÍQUIDO
+    ------------------------------------------------ */
+
+    const netCLP =
+        grossCLP -
+        paypalCLP -
+        taxCLP;
+
+
+    /* -----------------------------------------------
+       CONVERSIONES
+    ------------------------------------------------ */
+
+    const grossUSD =
+        grossCLP /
+        usdRate;
+
+    const workUSD =
+        workValueCLP /
+        usdRate;
+
+    const paypalUSD =
+        paypalCLP /
+        usdRate;
+
+    const taxUSD =
+        taxCLP /
+        usdRate;
+
+    const netUSD =
+        netCLP /
+        usdRate;
+
+
+    /* -----------------------------------------------
+       GANANCIA POR HORA
+    ------------------------------------------------ */
+
+    const netHourlyCLP =
+        hours > 0
+            ? netCLP / hours
+            : 0;
+
+    const netHourlyUSD =
+        netHourlyCLP /
+        usdRate;
+
+
+    /* =================================================
+       ACTUALIZAR RESULTADO PRINCIPAL
+    ================================================= */
+
+    document.getElementById(
+        "currencyBadge"
+    ).textContent =
+        currency === "USD"
+            ? "🇺🇸 USD"
+            : "🇨🇱 CLP";
+
+
+    /*
+        PRECIO PRINCIPAL
+    */
+
+    document.getElementById(
+        "chargePrice"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(grossUSD)
+            : formatCLP(grossCLP);
+
+
+    /*
+        EQUIVALENTE CLP
+    */
+
+    document.getElementById(
+        "chargeCLP"
+    ).textContent =
+        currency === "USD"
+            ? "≈ " + formatCLP(grossCLP)
+            : "Equivalente: " +
+              formatUSD(grossUSD);
+
+
+    /* -----------------------------------------------
+       VALOR DEL TRABAJO
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "workValue"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(workUSD)
+            : formatCLP(workValueCLP);
+
+
+    /* -----------------------------------------------
+       PAYPAL
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "paypalCost"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(paypalUSD)
+            : formatCLP(paypalCLP);
+
+
+    document.getElementById(
+        "paypalSub"
+    ).textContent =
+        currency === "USD"
+            ? "≈ " + formatCLP(paypalCLP)
+            : "≈ " + formatUSD(paypalUSD);
+
+
+    /* -----------------------------------------------
+       RETENCIÓN
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "taxCost"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(taxUSD)
+            : formatCLP(taxCLP);
+
+
+    document.getElementById(
+        "taxSub"
+    ).textContent =
+        currency === "USD"
+            ? "≈ " + formatCLP(taxCLP)
+            : "≈ " + formatUSD(taxUSD);
+
+
+    /* -----------------------------------------------
+       LÍQUIDO
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "netIncome"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(netUSD)
+            : formatCLP(netCLP);
+
+
+    document.getElementById(
+        "netSub"
+    ).textContent =
+        currency === "USD"
+            ? "≈ " + formatCLP(netCLP)
+            : "≈ " + formatUSD(netUSD);
+
+
+    /* -----------------------------------------------
+       LÍQUIDO POR HORA
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "netHourly"
+    ).textContent =
+        currency === "USD"
+            ? formatUSD(netHourlyUSD)
+            : formatCLP(netHourlyCLP);
+
+
+    /* -----------------------------------------------
+       DÓLAR
+    ------------------------------------------------ */
+
+    document.getElementById(
+        "exchangeResult"
+    ).textContent =
+        formatCLP(usdRate);
+
+
+    /* =================================================
+       DESGLOSE
+    ================================================= */
+
+    document.getElementById(
+        "baseWork"
+    ).textContent =
+        formatCLP(baseWork);
+
+
+    document.getElementById(
+        "animationCost"
+    ).textContent =
+        formatCLP(animationCost);
+
+
+    document.getElementById(
+        "extrasCost"
+    ).textContent =
+        formatCLP(extras);
+
+
+    document.getElementById(
+        "revisionCost"
+    ).textContent =
+        formatCLP(revisionCost);
+
+
+    document.getElementById(
+        "urgencyCost"
+    ).textContent =
+        formatCLP(urgencyCost);
+
+
+    document.getElementById(
+        "summaryTotal"
+    ).textContent =
+        formatCLP(workValueCLP);
+
+
+    /* =================================================
+       EXPLICACIÓN DEL CÁLCULO
+    ================================================= */
+
+    let formula = "";
+
+    formula +=
+        "<strong>Cómo se calculó:</strong><br><br>";
+
+    formula +=
+        `${hours} horas × ` +
+        `${formatCLP(hourlyRate)}/hora`;
+
+    formula +=
+        ` × dificultad × tipo de edición`;
+
+    formula +=
+        ` = <strong>${formatCLP(baseWork)}</strong>`;
+
+    formula += "<br>";
+
+    formula +=
+        `+ animación: ` +
+        `<strong>${formatCLP(animationCost)}</strong>`;
+
+    formula += "<br>";
+
+    formula +=
+        `+ extras: ` +
+        `<strong>${formatCLP(extras)}</strong>`;
+
+    formula += "<br>";
+
+    formula +=
+        `+ revisiones: ` +
+        `<strong>${formatCLP(revisionCost)}</strong>`;
+
+    formula += "<br>";
+
+    formula +=
+        `+ urgencia: ` +
+        `<strong>${formatCLP(urgencyCost)}</strong>`;
+
+    formula += "<br><br>";
+
+    formula +=
+        `Valor real del trabajo: ` +
+        `<strong>${formatCLP(workValueCLP)}</strong>`;
+
+    formula += "<br><br>";
+
+
+    if (currency === "USD") {
+
+        formula +=
+            `Conversión: ` +
+            `${formatCLP(workValueCLP)} ÷ ` +
+            `${formatCLP(usdRate)} = ` +
+            `<strong>${formatUSD(workUSD)}</strong>`;
+
+        formula += "<br><br>";
+
+        formula +=
+            `Precio que debes cobrar al cliente: ` +
+            `<strong>${formatUSD(grossUSD)}</strong>`;
+
+        formula += "<br>";
+
+        formula +=
+            `Después de PayPal y retención: ` +
+            `<strong>${formatUSD(netUSD)}</strong>`;
+
+    } else {
+
+        formula +=
+            `Precio que debes cobrar al cliente: ` +
+            `<strong>${formatCLP(grossCLP)}</strong>`;
+
+        formula += "<br>";
+
+        formula +=
+            `Después de PayPal y retención: ` +
+            `<strong>${formatCLP(netCLP)}</strong>`;
+
+    }
+
+
+    document.getElementById(
+        "calculation"
+    ).innerHTML =
+        formula;
+
+}
+
+
+/* =====================================================
+   RESTABLECER
+===================================================== */
+
+function resetCalculator() {
+
+    document.getElementById(
+        "currencyCLP"
+    ).checked = true;
+
+
+    document.getElementById(
+        "usdRate"
+    ).value = "913.15";
+
+
+    document.getElementById(
+        "hourlyRate"
+    ).value = "12000";
+
+
+    document.getElementById(
+        "hours"
+    ).value = "5";
+
+
+    document.getElementById(
+        "paypalRate"
+    ).value = "5.40";
+
+
+    document.getElementById(
+        "paypalFixed"
+    ).value = "0.30";
+
+
+    document.getElementById(
+        "taxRate"
+    ).value = "15.25";
+
+
+    document.getElementById(
+        "usePaypal"
+    ).value = "yes";
+
+
+    document.getElementById(
+        "difficulty"
+    ).value = "1.25";
+
+
+    document.getElementById(
+        "editingType"
+    ).value = "1";
+
+
+    document.getElementById(
+        "animationSeconds"
+    ).value = "0";
+
+
+    document.getElementById(
+        "animationType"
+    ).value = "0";
+
+
+    document.getElementById(
+        "revisions"
+    ).value = "1";
+
+
+    document.getElementById(
+        "revisionPrice"
+    ).value = "10000";
+
+
+    document.getElementById(
+        "urgency"
+    ).value = "1";
+
+
+    document
+        .querySelectorAll(".extra")
+        .forEach(item => {
+
+            item.checked = false;
+
+        });
+
+
+    calculate();
+
+}
+
+
+/* =====================================================
+   ACTUALIZACIÓN AUTOMÁTICA
+===================================================== */
+
+document
+    .querySelectorAll("input, select")
+    .forEach(element => {
+
+        element.addEventListener(
+            "input",
+            calculate
+        );
+
+        element.addEventListener(
+            "change",
+            calculate
+        );
+
+    });
+
+
+/* =====================================================
+   INICIO
+===================================================== */
+
+calculate();
+
+</script>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+    }
+</script>
+
+</body>
+</html>
